@@ -1,0 +1,48 @@
+{
+  "cfg": {},
+  "leis": [
+    {
+      "numero": "PREÂMBULO",
+      "titulo": "Sob o reinado de Thranduil, Rei dos Elfos da Floresta",
+      "texto": "Mirkwood é um reino de tradição, honra e lealdade. Todos aqueles que habitam suas terras devem respeitar a Coroa, preservar a ordem e contribuir para a harmonia do reino."
+    },
+    {
+      "numero": "I",
+      "titulo": "DA COROA",
+      "texto": "1. A autoridade máxima do reino pertence ao Rei e à Rainha de Mirkwood.\n2. Os decretos reais devem ser respeitados por todos os habitantes.\n3. Nenhum membro poderá se declarar superior à autoridade da Coroa.\n4. Ofensas públicas à família real serão consideradas violações da ordem do reino."
+    },
+    {
+      "numero": "II",
+      "titulo": "DOS HABITANTES",
+      "texto": "1. Todos devem tratar os demais habitantes com respeito e dignidade.\n2. É proibido praticar perseguição, discriminação ou ameaças.\n3. Provocações e conflitos pessoais não devem comprometer a convivência do reino.\n4. Todos devem respeitar as decisões administrativas legítimas."
+    },
+    {
+      "numero": "III",
+      "titulo": "DA NOBREZA",
+      "texto": "1. Lordes, Ladies e demais nobres devem honrar seus títulos.\n2. Nenhum título poderá ser reivindicado sem reconhecimento da Coroa.\n3. Os nobres devem preservar a dignidade de suas casas e domínios.\n4. Disputas entre casas devem ser encaminhadas ao Conselho ou à Coroa."
+    },
+    {
+      "numero": "IV",
+      "titulo": "DO CONSELHO REAL",
+      "texto": "1. O Conselho deverá aconselhar a Coroa com responsabilidade e imparcialidade.\n2. Seus membros devem preservar a confidencialidade das deliberações internas.\n3. Nenhum conselheiro poderá utilizar sua posição para obter privilégios indevidos."
+    },
+    {
+      "numero": "V",
+      "titulo": "DA GUARDA REAL",
+      "texto": "1. A Guarda Real é responsável pela proteção do reino e de sua Coroa.\n2. Seus integrantes devem respeitar a hierarquia militar.\n3. Ordens legítimas dos superiores devem ser cumpridas.\n4. O uso do título de integrante da Guarda sem autorização é proibido."
+    },
+    {
+      "numero": "VI",
+      "titulo": "DA CONDUTA NO SERVIDOR",
+      "texto": "1. É proibido utilizar canais de maneira inadequada ou fora de sua finalidade.\n2. Spam, divulgação não autorizada e perturbação dos espaços públicos não serão tolerados.\n3. É proibido compartilhar informações privadas de outros membros sem autorização.\n4. Todos devem respeitar as orientações da equipe administrativa."
+    },
+    {
+      "numero": "VII",
+      "titulo": "DAS PUNIÇÕES",
+      "texto": "1. O descumprimento das leis poderá resultar em advertência, restrição de acesso, remoção de cargos ou expulsão.\n2. A gravidade da infração determinará a medida administrativa.\n3. Todos terão direito de apresentar sua defesa à administração.\n\nQue a Coroa permaneça firme, que a floresta permaneça protegida e que Mirkwood prospere sob sua própria honra.\n\nPela Coroa. Pela Floresta. Por Mirkwood."
+    }
+  ],
+  "perfis": {},
+  "candidaturas": {},
+  "recrutamentos": {}
+}
