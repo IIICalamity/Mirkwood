@@ -416,6 +416,8 @@ const client = new Client({
   partials: [Partials.Channel]
 });
 
+const embedTemp = new Map();
+
 const comandos = [
   new SlashCommandBuilder()
     .setName("config")
@@ -443,6 +445,15 @@ const comandos = [
     .addStringOption(o => o.setName("numero").setDescription("Capítulo ou código (Ex: VIII)").setRequired(true))
     .addStringOption(o => o.setName("titulo").setDescription("Título da lei").setRequired(true))
     .addStringOption(o => o.setName("texto").setDescription("Texto da lei").setRequired(true)),
+
+  new SlashCommandBuilder()
+    .setName("embed")
+    .setDescription("Abre o painel grande na tela pra criar mensagem estilizada de Mirkwood")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .addRoleOption(o => o.setName("mencionar_cargo").setDescription("Cargo mencionado acima da mensagem"))
+    .addBooleanOption(o => o.setName("banner").setDescription("Banner grande embaixo? (Padrão: Sim)"))
+    .addChannelOption(o => o.setName("canal").setDescription("Canal onde enviar"))
+    .addAttachmentOption(o => o.setName("imagem").setDescription("Imagem anexada na mensagem (opcional)")),
 
   new SlashCommandBuilder()
     .setName("anuncio_coroa")
@@ -652,6 +663,65 @@ client.on("interactionCreate", async (interaction) => {
         ]);
 
         return interaction.editReply(`Lei **${numero} — ${titulo}** publicada em <#${cfg.leis_do_reino}>.`);
+      }
+
+      if (commandName === "embed") {
+        if (!ehAdmin(interaction)) {
+          return interaction.reply(eph({ content: "Só a liderança e administração podem usar esse comando." }));
+        }
+
+        const cargo = interaction.options.getRole("mencionar_cargo");
+        const banner = interaction.options.getBoolean("banner") ?? true;
+        const canal = interaction.options.getChannel("canal") || interaction.channel;
+        const anexo = interaction.options.getAttachment("imagem");
+
+        embedTemp.set(interaction.user.id, {
+          cargoId: cargo ? cargo.id : null,
+          banner,
+          canalId: canal.id,
+          imagemUrl: anexo ? anexo.url : null
+        });
+
+        const modal = new ModalBuilder()
+          .setCustomId("modal_mirkwood_embed")
+          .setTitle("Criar Mensagem • Mirkwood");
+
+        const tituloInput = new TextInputBuilder()
+          .setCustomId("m_titulo")
+          .setLabel("Título")
+          .setPlaceholder("Ex: DECRETO REAL DE MIRKWOOD")
+          .setStyle(TextInputStyle.Short)
+          .setRequired(true);
+
+        const subtituloInput = new TextInputBuilder()
+          .setCustomId("m_subtitulo")
+          .setLabel("Subtítulo curto (opcional)")
+          .setPlaceholder("Ex: Conselho da Floresta de Thranduil")
+          .setStyle(TextInputStyle.Short)
+          .setRequired(false);
+
+        const textoInput = new TextInputBuilder()
+          .setCustomId("m_texto")
+          .setLabel("Texto da Mensagem")
+          .setPlaceholder("Escreva todo o texto aqui. Você pode pular linhas livremente.")
+          .setStyle(TextInputStyle.Paragraph)
+          .setRequired(true);
+
+        const responsavelInput = new TextInputBuilder()
+          .setCustomId("m_responsavel")
+          .setLabel("Responsável (opcional)")
+          .setPlaceholder("Ex: Rei Thranduil")
+          .setStyle(TextInputStyle.Short)
+          .setRequired(false);
+
+        modal.addComponents(
+          new ActionRowBuilder().addComponents(tituloInput),
+          new ActionRowBuilder().addComponents(subtituloInput),
+          new ActionRowBuilder().addComponents(textoInput),
+          new ActionRowBuilder().addComponents(responsavelInput)
+        );
+
+        return interaction.showModal(modal);
       }
 
       if (commandName === "anuncio_coroa") {
@@ -1040,6 +1110,50 @@ client.on("interactionCreate", async (interaction) => {
     }
 
     if (interaction.isModalSubmit()) {
+      if (interaction.customId === "modal_mirkwood_embed") {
+        if (!ehAdmin(interaction)) {
+          return interaction.reply(eph({ content: "Só a liderança e administração podem enviar mensagens por aqui." }));
+        }
+
+        const dadosEmbed = embedTemp.get(interaction.user.id) || { cargoId: null, banner: true, canalId: interaction.channelId, imagemUrl: null };
+        embedTemp.delete(interaction.user.id);
+
+        const titulo = interaction.fields.getTextInputValue("m_titulo");
+        const subtitulo = interaction.fields.getTextInputValue("m_subtitulo");
+        const texto = interaction.fields.getTextInputValue("m_texto");
+        const responsavel = interaction.fields.getTextInputValue("m_responsavel");
+
+        const blocos = [];
+        if (dadosEmbed.cargoId) blocos.push(`<@&${dadosEmbed.cargoId}>`);
+        blocos.push(texto);
+        if (responsavel && responsavel.trim().length > 0) {
+          blocos.push(`### ◆ Responsável\n\`${responsavel.trim()}\``);
+        }
+
+        const container = criarContainerBase({
+          tituloGrande: `# 🌿 ${titulo}`,
+          subtitulo: subtitulo && subtitulo.trim().length > 0 ? `\`${subtitulo.trim()}\`` : "`Reino da Floresta de Thranduil • Mirkwood`",
+          blocosTexto: blocos,
+          imagemAnexoUrl: dadosEmbed.imagemUrl,
+          incluirBannerEmbaixo: dadosEmbed.banner,
+          registroId: true
+        });
+
+        const destino = interaction.guild.channels.cache.get(dadosEmbed.canalId) || interaction.channel;
+        await destino.send({
+          components: [container],
+          flags: MessageFlags.IsComponentsV2
+        });
+
+        await registrarLog(interaction.guild, cfg, "EMBED PUBLICADO", "Comunicado Personalizado", [
+          `\`Autor:\` ${interaction.user}`,
+          `\`Canal:\` ${destino}`,
+          `\`Título:\` **${titulo}**`
+        ]);
+
+        return interaction.reply(eph({ content: `Mensagem enviada em ${destino}.` }));
+      }
+
       if (interaction.customId === "modal_mirkwood_registro") {
         const nome = interaction.fields.getTextInputValue("reg_nome");
         const linhagem = interaction.fields.getTextInputValue("reg_linhagem");
