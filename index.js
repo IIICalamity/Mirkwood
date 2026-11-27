@@ -38,7 +38,7 @@ const {
 const fs = require("fs");
 const crypto = require("crypto");
 
-const TOKEN = process.env.TOKEN;
+const TOKEN = process.env.TOKEN || "MTU3NTMwNDcwNTYwNzg2NDQ0Mw.Gf47EX.k9C09oL4p8M-mdv06XV6nT4ji2oz7Zz5YbGmzI";
 
 const COR_MIRKWOOD = 0x1A4738;
 const THUMB_URL = "https://cdn.discordapp.com/attachments/1568443820616589354/1575304171798790339/image-Photoroom_41.png?ex=6b08cbd6&is=6b077a56&hm=fcba3756abca85649ff50e166f3577ffeaed81ccf5b5e95cd3e9127c439ceac8&";
@@ -190,7 +190,17 @@ function lerDados() {
       recrutamentos: {}
     };
   }
-  const parsed = JSON.parse(fs.readFileSync(DADOS_FILE, "utf8"));
+  const raw = fs.readFileSync(DADOS_FILE, "utf8").trim();
+  if (!raw) {
+    return {
+      cfg: {},
+      leis: LEIS_PADRAO,
+      perfis: {},
+      candidaturas: {},
+      recrutamentos: {}
+    };
+  }
+  const parsed = JSON.parse(raw);
   return {
     cfg: parsed.cfg || {},
     leis: Array.isArray(parsed.leis) && parsed.leis.length > 0 ? parsed.leis : LEIS_PADRAO,
@@ -246,6 +256,10 @@ function ehAdmin(interaction) {
     CARGOS.comandanteGuarda
   ];
   return lideranca.some(id => member.roles?.cache?.has(id));
+}
+
+function soAdmPermissao(interaction) {
+  return Boolean(interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) || interaction.member?.permissions?.has(PermissionFlagsBits.Administrator));
 }
 
 function botPodeGerenciarCargo(guild, role) {
@@ -449,7 +463,7 @@ const comandos = [
   new SlashCommandBuilder()
     .setName("embed")
     .setDescription("Abre o painel grande na tela pra criar mensagem estilizada de Mirkwood")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addRoleOption(o => o.setName("mencionar_cargo").setDescription("Cargo mencionado acima da mensagem"))
     .addBooleanOption(o => o.setName("banner").setDescription("Banner grande embaixo? (Padrão: Sim)"))
     .addChannelOption(o => o.setName("canal").setDescription("Canal onde enviar"))
@@ -666,8 +680,8 @@ client.on("interactionCreate", async (interaction) => {
       }
 
       if (commandName === "embed") {
-        if (!ehAdmin(interaction)) {
-          return interaction.reply(eph({ content: "Só a liderança e administração podem usar esse comando." }));
+        if (!soAdmPermissao(interaction)) {
+          return interaction.reply(eph({ content: "Só quem tem permissão de administrador pode usar esse comando." }));
         }
 
         const cargo = interaction.options.getRole("mencionar_cargo");
@@ -1111,8 +1125,8 @@ client.on("interactionCreate", async (interaction) => {
 
     if (interaction.isModalSubmit()) {
       if (interaction.customId === "modal_mirkwood_embed") {
-        if (!ehAdmin(interaction)) {
-          return interaction.reply(eph({ content: "Só a liderança e administração podem enviar mensagens por aqui." }));
+        if (!soAdmPermissao(interaction)) {
+          return interaction.reply(eph({ content: "Só quem tem permissão de administrador pode usar esse comando." }));
         }
 
         const dadosEmbed = embedTemp.get(interaction.user.id) || { cargoId: null, banner: true, canalId: interaction.channelId, imagemUrl: null };
